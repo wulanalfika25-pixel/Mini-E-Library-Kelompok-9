@@ -1,0 +1,12 @@
+{
+  "name": "db_mini_elibrary",
+  "version": "1.0.0",
+  "main": "server.js",
+  "dependencies": {
+    "body-parser": "^2.2.2",
+    "cors": "^2.8.5",
+    "express": "^4.22.1",
+    "mysql": "^2.18.1",
+    "mysql2": "^3.16.1"
+  }
+}

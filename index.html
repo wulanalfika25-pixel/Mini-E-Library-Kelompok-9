@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Lib Dashboard Kelompok 9 - Ultimate Version</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+
+    <style>
+        :root { 
+            --primary: #6366f1; --primary-dark: #4f46e5;
+            --secondary: #ec4899; --success: #22c55e;
+            --danger: #ef4444; --warning: #f59e0b;
+            --bg: #f8fafc; --sidebar: #1e293b;
+        }
+        
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); margin: 0; display: flex; height: 100vh; overflow: hidden; }
+        .hidden { display: none !important; }
+
+        /* SIDEBAR */
+        #sidebar { width: 280px; background: var(--sidebar); color: white; display: flex; flex-direction: column; transition: 0.3s; z-index: 100; }
+        .logo-area { padding: 30px; font-size: 22px; font-weight: 800; background: rgba(255,255,255,0.05); display: flex; align-items: center; gap: 12px; color: #818cf8; }
+        .nav-link { padding: 15px 25px; cursor: pointer; display: flex; align-items: center; gap: 12px; transition: 0.3s; color: #94a3b8; font-weight: 600; }
+        .nav-link:hover, .nav-link.active { background: #334155; color: white; border-left: 4px solid var(--primary); }
+
+        /* MAIN CONTENT */
+        #main-content { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
+        .header { background: white; padding: 15px 40px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 50; }
+        .view-container { padding: 30px 40px; flex: 1; }
+
+        /* CARDS */
+        .grid-buku { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+        .card-buku { background: white; padding: 25px; border-radius: 20px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); border: 1px solid #f1f5f9; position: relative; transition: 0.3s; display: flex; flex-direction: column; }
+        .card-buku:hover { transform: translateY(-5px); box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); }
+        .stok-badge { position: absolute; top: 15px; right: 15px; padding: 5px 10px; border-radius: 10px; font-size: 11px; font-weight: 800; }
+        
+        /* FORM & INPUT */
+        .form-box { background: white; padding: 25px; border-radius: 20px; border: 2px dashed #cbd5e1; margin-bottom: 25px; }
+        .form-row { display: grid; grid-template-columns: 1fr 2fr 1.5fr 1fr auto auto; gap: 10px; align-items: end; }
+        input, select { width: 100%; padding: 12px 15px; margin-top: 5px; border-radius: 10px; border: 1px solid #e2e8f0; font-family: inherit; font-size: 14px; box-sizing: border-box; }
+        label { font-size: 12px; font-weight: 700; color: #64748b; margin-left: 5px; }
+
+        /* TABLE */
+        .table-container { background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+        table { width: 100%; border-collapse: collapse; }
+        th { background: #f8fafc; padding: 15px 20px; text-align: left; color: #64748b; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
+        td { padding: 15px 20px; border-bottom: 1px solid #f1f5f9; font-size: 14px; }
+
+        /* BUTTONS */
+        .btn { padding: 10px 18px; border-radius: 10px; border: none; font-weight: 700; cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; }
+        .btn-p { background: var(--primary); color: white; }
+        .btn-p:hover { background: var(--primary-dark); }
+        .btn-d { background: #fee2e2; color: var(--danger); }
+        .btn-w { background: #fef3c7; color: var(--warning); }
+        .btn-s { background: #dcfce7; color: var(--success); }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; background: #e2e8f0; color: #94a3b8; }
+
+        /* AUTH SCREEN */
+        #login-screen { 
+            position: fixed; inset: 0; 
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); 
+            z-index: 9999; display: flex; flex-direction: column; 
+            align-items: center; justify-content: center; 
+            overflow-y: auto; padding: 40px 20px; 
+        }
+        .auth-card { 
+            background: white; padding: 40px; border-radius: 30px; 
+            width: 100%; max-width: 450px; 
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+            max-height: 90vh; overflow-y: auto;
+        }
+
+        .footer { text-align: center; padding: 25px; color: #94a3b8; font-size: 13px; font-weight: 600; border-top: 1px solid #f1f5f9; margin-top: auto; }
+        .badge-notif { background: var(--danger); color: white; padding: 2px 8px; border-radius: 50px; font-size: 10px; margin-left: auto; }
+    </style>
+</head>
+<body>
+
+    <div id="login-screen">
+        <div class="auth-card" id="login-form">
+            <div style="text-align:center; margin-bottom: 25px;">
+                <div style="font-size: 45px; color: var(--primary);"><i class="fas fa-book-reader"></i></div>
+                <h2 style="margin: 10px 0 0 0;">Selamat Datang</h2>
+                <p style="color: #64748b; font-size: 14px;">Masuk ke akun E-Lib Kelompok 9</p>
+            </div>
+            <div>
+                <label>Username</label>
+                <input type="text" id="user-name" placeholder="Username Anda">
+                <label>Password</label>
+                <input type="password" id="user-pass" placeholder="••••••••">
+                <label>Masuk Sebagai</label>
+                <select id="user-role">
+                    <option value="user">Pengguna Umum</option>
+                    <option value="admin">Administrator Perpustakaan</option>
+                </select>
+                <button class="btn btn-p" style="width: 100%; justify-content: center; margin-top: 25px; padding: 15px;" onclick="masukAplikasi()">MASUK SISTEM</button>
+            </div>
+            <p style="text-align: center; margin-top: 20px; font-size: 14px; color: #64748b;">Belum bergabung? <a href="#" onclick="toggleAuth(true)" style="color: var(--primary); font-weight: 700; text-decoration: none;">Daftar Sekarang</a></p>
+        </div>
+
+        <div class="auth-card hidden" id="register-form">
+            <div style="text-align:center; margin-bottom: 25px;">
+                <div style="font-size: 45px; color: var(--secondary);"><i class="fas fa-user-plus"></i></div>
+                <h2 style="margin: 10px 0 0 0;">Daftar Anggota</h2>
+                <p style="color: #64748b; font-size: 14px;">Lengkapi data diri Anda di bawah ini</p>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+                <label>Nama Lengkap</label>
+                <input type="text" id="reg-name" placeholder="Nama Sesuai ID">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div><label>Umur</label><input type="number" id="reg-age" placeholder="19"></div>
+                    <div><label>Asal Instansi</label><input type="text" id="reg-inst" placeholder="Sekolah/Univ"></div>
+                </div>
+                <label>Pilih Username</label>
+                <input type="text" id="reg-user" placeholder="Huruf & angka">
+                <label>Password Baru</label>
+                <input type="password" id="reg-pass" placeholder="Minimal 6 karakter">
+                <label>Mendaftar Sebagai</label>
+                <select id="reg-role">
+                    <option value="user">Pengguna Umum</option>
+                    <option value="admin">Administrator</option>
+                </select>
+                <button class="btn btn-p" style="width: 100%; justify-content: center; margin-top: 10px; padding: 15px; background: var(--secondary);" onclick="prosesDaftar()">BUAT AKUN</button>
+            </div>
+            <p style="text-align: center; margin-top: 20px; font-size: 14px; color: #64748b;">Sudah punya akun? <a href="#" onclick="toggleAuth(false)" style="color: var(--primary); font-weight: 700; text-decoration: none;">Kembali Login</a></p>
+        </div>
+        <div style="margin-top: 20px; color: rgba(255,255,255,0.8); font-size: 12px;">© 2026 Mini E-Library Kelompok 9</div>
+    </div>
+
+    <div id="sidebar" class="hidden">
+        <div class="logo-area"><i class="fas fa-layer-group"></i> <span>E-LIB NINE</span></div>
+        <div style="flex: 1; padding-top: 20px;">
+            <div class="nav-link active" id="link-katalog" onclick="bukaTab('tab-katalog', this)"><i class="fas fa-th-large"></i> Katalog Buku</div>
+            <div id="nav-user" class="hidden">
+                <div class="nav-link" id="link-pinjaman" onclick="bukaTab('tab-pinjaman', this)"><i class="fas fa-bookmark"></i> Pinjamanku</div>
+            </div>
+            <div id="nav-admin" class="hidden">
+                <div class="nav-link" id="link-inventaris" onclick="bukaTab('tab-inventaris', this)"><i class="fas fa-edit"></i> Kelola Inventaris</div>
+                <div class="nav-link" id="link-approval" onclick="bukaTab('tab-approval', this)">
+                    <i class="fas fa-check-circle"></i> Approval <span id="notif-count" class="badge-notif hidden">0</span>
+                </div>
+                <div class="nav-link" id="link-denda" onclick="bukaTab('tab-denda', this)"><i class="fas fa-file-invoice-dollar"></i> Laporan Aktivitas</div>
+            </div>
+        </div>
+        <div class="nav-link" onclick="logout()" style="color: #fb7185; border-top: 1px solid rgba(255,255,255,0.1);"><i class="fas fa-sign-out-alt"></i> Keluar</div>
+    </div>
+
+    <div id="main-content" class="hidden">
+        <div class="header">
+            <div><h2 id="judul-halaman" style="margin:0; font-size: 18px; color: #1e293b;">Katalog Buku</h2></div>
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <div style="text-align: right; line-height: 1.2;">
+                    <b id="disp-nama" style="font-size: 14px;">User</b><br>
+                    <small id="disp-inst" style="color: var(--primary); font-size: 11px; font-weight: 600;">Instansi</small>
+                </div>
+                <img src="" id="disp-img" style="width: 42px; height: 42px; border-radius: 12px; background: #e2e8f0; object-fit: cover;">
+            </div>
+        </div>
+
+        <div class="view-container">
+            <div id="tab-katalog" class="tab-content">
+                <div style="margin-bottom: 25px; display: flex; gap: 15px; align-items: center; justify-content: space-between;">
+                    <input type="text" id="search-buku" placeholder="Cari judul atau penulis..." style="max-width: 400px; margin:0;" onkeyup="renderKatalog()">
+                    <button class="btn btn-p" onclick="downloadPDF('table-katalog-hidden', 'Katalog Buku Perpustakaan')"><i class="fas fa-print"></i> Cetak Katalog</button>
+                </div>
+                <div class="grid-buku" id="render-katalog"></div>
+                <table id="table-katalog-hidden" class="hidden">
+                    <thead><tr><th>ID</th><th>Judul</th><th>Penulis</th><th>Stok</th></tr></thead>
+                    <tbody id="body-katalog-hidden"></tbody>
+                </table>
+            </div>
+
+            <div id="tab-pinjaman" class="tab-content hidden">
+                <div style="margin-bottom: 20px;">
+                    <button class="btn btn-p" onclick="downloadPDF('table-pinjaman-user', 'Riwayat Pinjaman Saya')"><i class="fas fa-download"></i> Unduh Riwayat (PDF)</button>
+                </div>
+                <div class="table-container">
+                    <table id="table-pinjaman-user">
+                        <thead><tr><th>Buku</th><th>Tgl Pinjam</th><th>Tenggat</th><th>Status</th><th>Aksi</th></tr></thead>
+                        <tbody id="render-pinjaman"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="tab-inventaris" class="tab-content hidden">
+                <div class="form-box">
+                    <h3 id="label-form" style="margin-top:0;"><i class="fas fa-plus-circle"></i> Form Kelola Buku</h3>
+                    <div class="form-row">
+                        <input type="hidden" id="edit-id-old">
+                        <div><label>ID Buku</label><input type="text" id="f-id" placeholder="Auto"></div>
+                        <div><label>Judul</label><input type="text" id="f-judul"></div>
+                        <div><label>Penulis</label><input type="text" id="f-penulis"></div>
+                        <div><label>Stok</label><input type="number" id="f-stok"></div>
+                        <button class="btn btn-p" onclick="simpanBuku()" id="btn-save">SIMPAN</button>
+                        <button class="btn btn-d hidden" id="btn-batal" onclick="resetForm()">BATAL</button>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead><tr><th>ID</th><th>Judul</th><th>Penulis</th><th>Stok</th><th>Aksi</th></tr></thead>
+                        <tbody id="render-inventaris"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="tab-approval" class="tab-content hidden">
+                <div style="margin-bottom: 20px;">
+                    <button class="btn btn-p" onclick="downloadPDF('table-approval-admin', 'Daftar Antrean Approval')"><i class="fas fa-file-pdf"></i> Cetak Daftar Approval</button>
+                </div>
+                <div class="table-container">
+                    <table id="table-approval-admin">
+                        <thead><tr><th>Peminjam</th><th>Buku</th><th>Tipe Aksi</th><th>Status</th><th>Aksi Admin</th></tr></thead>
+                        <tbody id="render-approval"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="tab-denda" class="tab-content hidden">
+                <div style="margin-bottom: 20px;">
+                    <button class="btn btn-p" onclick="downloadPDF('table-laporan', 'Laporan Aktivitas Perpustakaan')"><i class="fas fa-download"></i> Unduh Laporan PDF</button>
+                </div>
+                <div class="table-container">
+                    <table id="table-laporan">
+                        <thead><tr><th>Nama Peminjam</th><th>Judul Buku</th><th>Keterangan</th><th>Status Denda</th></tr></thead>
+                        <tbody id="render-denda"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">© 2026 Mini E-Library Kelompok 9 - All Rights Reserved</div>
+    </div>
+
+    <script>
+        // --- DATA PERSISTENCE (LOCAL STORAGE) ---
+        let dbBuku = JSON.parse(localStorage.getItem('dbBuku')) || [
+            { id: "1001", judul: "UI/UX Design Mastery", penulis: "Kelompok 9", stok: 12 },
+            { id: "1002", judul: "Pemrograman Web Modern", penulis: "Budi Santoso", stok: 5 }
+        ];
+        
+        let dbPinjaman = JSON.parse(localStorage.getItem('dbPinjaman')) || []; 
+        let dbLogDenda = JSON.parse(localStorage.getItem('dbLogDenda')) || []; 
+        let profilAktif = {};
+
+        function simpanKeStorage() {
+            localStorage.setItem('dbBuku', JSON.stringify(dbBuku));
+            localStorage.setItem('dbPinjaman', JSON.stringify(dbPinjaman));
+            localStorage.setItem('dbLogDenda', JSON.stringify(dbLogDenda));
+        }
+
+        // --- AUTH LOGIC ---
+        function toggleAuth(isReg) {
+            document.getElementById('login-form').classList.toggle('hidden', isReg);
+            document.getElementById('register-form').classList.toggle('hidden', !isReg);
+        }
+
+        function prosesDaftar() {
+            const user = document.getElementById('reg-user').value;
+            const pass = document.getElementById('reg-pass').value;
+            const name = document.getElementById('reg-name').value;
+
+            if(!name || !user || pass.length < 6) {
+                return alert("⚠️ Mohon lengkapi data! Password minimal 6 karakter.");
+            }
+
+            alert("✅ Akun @" + user + " berhasil dibuat! Silakan login.");
+            toggleAuth(false);
+        }
+
+        function masukAplikasi() {
+            const user = document.getElementById('user-name').value;
+            const pass = document.getElementById('user-pass').value;
+            const role = document.getElementById('user-role').value;
+
+            if(!user || !pass) return alert("⚠️ Username dan Password wajib diisi!");
+
+            profilAktif = { 
+                nama: user, role: role, 
+                instansi: (role === 'admin' ? "Administrator Pusat" : "Mahasiswa / Umum") 
+            };
+
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('sidebar').classList.remove('hidden');
+            document.getElementById('main-content').classList.remove('hidden');
+            
+            document.getElementById('disp-nama').innerText = profilAktif.nama;
+            document.getElementById('disp-inst').innerText = profilAktif.instansi;
+            document.getElementById('disp-img').src = `https://ui-avatars.com/api/?name=${user}&background=6366f1&color=fff`;
+
+            if(role === 'admin') {
+                document.getElementById('nav-admin').classList.remove('hidden');
+                document.getElementById('nav-user').classList.add('hidden');
+            } else {
+                document.getElementById('nav-user').classList.remove('hidden');
+                document.getElementById('nav-admin').classList.add('hidden');
+            }
+            refreshTampilan();
+        }
+
+        function logout() { location.reload(); }
+
+        // --- NAVIGATION ---
+        function bukaTab(id, el) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.add('hidden'));
+            document.querySelectorAll('.nav-link').forEach(n => n.classList.remove('active'));
+            document.getElementById(id).classList.remove('hidden');
+            el.classList.add('active');
+            document.getElementById('judul-halaman').innerText = el.innerText.split('\n')[0].trim();
+        }
+
+        function refreshTampilan() {
+            renderKatalog();
+            renderInventaris();
+            renderPinjamanUser();
+            renderApprovalAdmin();
+            renderLaporan();
+            updateBadge();
+            simpanKeStorage();
+        }
+
+        function updateBadge() {
+            const pendingCount = dbPinjaman.filter(p => p.status.startsWith("Pending")).length;
+            const badge = document.getElementById('notif-count');
+            badge.innerText = pendingCount;
+            badge.classList.toggle('hidden', pendingCount === 0);
+        }
+
+        // --- KATALOG & PINJAM ---
+        function renderKatalog() {
+            const query = document.getElementById('search-buku').value.toLowerCase();
+            const filtered = dbBuku.filter(b => b.judul.toLowerCase().includes(query) || b.penulis.toLowerCase().includes(query));
+            const container = document.getElementById('render-katalog');
+            
+            container.innerHTML = filtered.map(b => {
+                const isWaiting = dbPinjaman.some(p => p.user === profilAktif.nama && p.judul === b.judul && p.status === "Pending Pinjam");
+                const isBorrowed = dbPinjaman.some(p => p.user === profilAktif.nama && p.judul === b.judul && p.status === "Disetujui");
+
+                return `
+                <div class="card-buku">
+                    <span class="stok-badge" style="background:${b.stok>0?'#f0f9ff':'#fee2e2'}; color:${b.stok>0?'#0369a1':'#ef4444'}">STOK: ${b.stok}</span>
+                    <div style="font-size:35px; color:var(--primary); margin-bottom:15px"><i class="fas fa-book"></i></div>
+                    <h3 style="margin:0; font-size:16px;">${b.judul}</h3>
+                    <p style="color:#64748b; font-size:13px; margin:5px 0 20px 0">${b.penulis}</p>
+                    ${profilAktif.role === 'user' ? 
+                        `<button class="btn ${isWaiting ? 'btn-w' : (isBorrowed ? 'btn-s' : 'btn-p')}" 
+                            style="width:100%; justify-content:center" 
+                            ${(b.stok <= 0 || isWaiting || isBorrowed) ? 'disabled' : ''} 
+                            onclick="ajukanPinjam('${b.id}')">
+                            ${isWaiting ? 'Menunggu Approval' : (isBorrowed ? 'Sedang Dipinjam' : (b.stok <= 0 ? 'Stok Habis' : 'Pinjam Buku'))}
+                        </button>` : 
+                        `<div style="display:flex; gap:8px; margin-top:auto">
+                            <button class="btn btn-w" style="flex:1; justify-content:center" onclick="pindahKeEdit('${b.id}')"><i class="fas fa-edit"></i> Edit</button>
+                            <button class="btn btn-d" onclick="hapusBuku('${b.id}')"><i class="fas fa-trash"></i></button>
+                        </div>`
+                    }
+                </div>`;
+            }).join('');
+
+            document.getElementById('body-katalog-hidden').innerHTML = dbBuku.map(b => `<tr><td>${b.id}</td><td>${b.judul}</td><td>${b.penulis}</td><td>${b.stok}</td></tr>`).join('');
+        }
+
+        function ajukanPinjam(idBuku) {
+            const buku = dbBuku.find(b => b.id === idBuku);
+            dbPinjaman.push({ 
+                idP: Date.now(), 
+                user: profilAktif.nama, 
+                judul: buku.judul, 
+                tgl: new Date().toLocaleDateString('id-ID'), 
+                status: "Pending Pinjam", 
+                warna: "var(--warning)" 
+            });
+            alert("✅ Permintaan pinjam '" + buku.judul + "' terkirim!");
+            refreshTampilan();
+        }
+
+        // --- ADMIN: INVENTARIS ---
+        function simpanBuku() {
+            const idOld = document.getElementById('edit-id-old').value;
+            const j = document.getElementById('f-judul').value;
+            const p = document.getElementById('f-penulis').value;
+            const s = document.getElementById('f-stok').value;
+
+            if(!j || !s) return alert("⚠️ Judul dan Stok harus diisi!");
+
+            if(idOld) {
+                const idx = dbBuku.findIndex(b => b.id === idOld);
+                dbBuku[idx] = { ...dbBuku[idx], judul: j, penulis: p, stok: parseInt(s) };
+            } else {
+                dbBuku.push({ id: (Date.now()).toString().slice(-4), judul: j, penulis: p, stok: parseInt(s) });
+            }
+            resetForm(); refreshTampilan();
+        }
+
+        function renderInventaris() {
+            document.getElementById('render-inventaris').innerHTML = dbBuku.map(b => `
+                <tr>
+                    <td>#${b.id}</td>
+                    <td>${b.judul}</td>
+                    <td>${b.penulis}</td>
+                    <td><b>${b.stok}</b></td>
+                    <td>
+                        <button class="btn btn-w" onclick="siapkanEdit('${b.id}')"><i class="fas fa-edit"></i></button>
+                        <button class="btn btn-d" onclick="hapusBuku('${b.id}')"><i class="fas fa-trash"></i></button>
+                    </td>
+                </tr>`).join('');
+        }
+
+        function siapkanEdit(id) {
+            const b = dbBuku.find(x => x.id === id);
+            document.getElementById('edit-id-old').value = b.id;
+            document.getElementById('f-id').value = b.id;
+            document.getElementById('f-judul').value = b.judul;
+            document.getElementById('f-penulis').value = b.penulis;
+            document.getElementById('f-stok').value = b.stok;
+            document.getElementById('btn-batal').classList.remove('hidden');
+            document.getElementById('label-form').innerHTML = '<i class="fas fa-edit"></i> Mode Edit: ' + b.judul;
+        }
+
+        function resetForm() {
+            document.getElementById('edit-id-old').value = "";
+            document.getElementById('f-id').value = "";
+            document.getElementById('f-judul').value = "";
+            document.getElementById('f-penulis').value = "";
+            document.getElementById('f-stok').value = "";
+            document.getElementById('btn-batal').classList.add('hidden');
+            document.getElementById('label-form').innerHTML = '<i class="fas fa-plus-circle"></i> Form Kelola Buku';
+        }
+
+        function hapusBuku(id) {
+            if(confirm("Hapus buku ini secara permanen?")) {
+                dbBuku = dbBuku.filter(b => b.id !== id);
+                refreshTampilan();
+            }
+        }
+
+        // --- ADMIN: APPROVAL & LAPORAN ---
+        function renderApprovalAdmin() {
+            const pendings = dbPinjaman.filter(p => p.status.startsWith("Pending"));
+            document.getElementById('render-approval').innerHTML = pendings.map(p => `
+                <tr>
+                    <td>${p.user}</td>
+                    <td>${p.judul}</td>
+                    <td><b style="color:${p.status==='Pending Pinjam'?'var(--primary)':'var(--secondary)'}">${p.status === 'Pending Pinjam' ? 'PINJAM' : 'KEMBALI'}</b></td>
+                    <td><span class="btn btn-w" style="font-size:10px">${p.status}</span></td>
+                    <td><button class="btn btn-s" onclick="setujuiAksi(${p.idP})">Setujui</button></td>
+                </tr>`).join('') || "<tr><td colspan='5' align='center'>Tidak ada antrean approval</td></tr>";
+        }
+
+        function setujuiAksi(idP) {
+            const idx = dbPinjaman.findIndex(p => p.idP === idP);
+            const p = dbPinjaman[idx];
+            const buku = dbBuku.find(b => b.judul === p.judul);
+
+            if(p.status === "Pending Pinjam") {
+                if(buku.stok > 0) { 
+                    buku.stok--; 
+                    p.status = "Disetujui"; 
+                    p.warna = "var(--success)";
+                    alert("✅ Peminjaman disetujui!");
+                } else { alert("Maaf, stok habis!"); }
+            } else {
+                buku.stok++;
+                dbLogDenda.push({ nama: p.user, buku: p.judul, ket: "Dikembalikan Tepat Waktu", denda: "Rp 0" });
+                dbPinjaman.splice(idx, 1);
+                alert("✅ Pengembalian diterima!");
+            }
+            refreshTampilan();
+        }
+
+        function renderLaporan() {
+            document.getElementById('render-denda').innerHTML = dbLogDenda.map(l => `
+                <tr><td>${l.nama}</td><td>${l.buku}</td><td>${l.ket}</td><td style="color:var(--success)">${l.denda}</td></tr>`
+            ).join('') || "<tr><td colspan='4' align='center'>Belum ada riwayat aktivitas</td></tr>";
+        }
+
+        function renderPinjamanUser() {
+            const myData = dbPinjaman.filter(p => p.user === profilAktif.nama);
+            document.getElementById('render-pinjaman').innerHTML = myData.map(p => `
+                <tr>
+                    <td><b>${p.judul}</b></td>
+                    <td>${p.tgl}</td>
+                    <td>7 Hari Lagi</td>
+                    <td><span style="color:${p.warna}; font-weight:800">${p.status}</span></td>
+                    <td>${p.status === 'Disetujui' ? `<button class="btn btn-d" onclick="ajukanKembali(${p.idP})">Kembalikan</button>` : '-'}</td>
+                </tr>`).join('') || "<tr><td colspan='5' align='center'>Belum ada buku dipinjam</td></tr>";
+        }
+
+        function ajukanKembali(idP) {
+            const p = dbPinjaman.find(x => x.idP === idP);
+            p.status = "Pending Kembali";
+            p.warna = "var(--secondary)";
+            alert("📩 Permintaan pengembalian terkirim!");
+            refreshTampilan();
+        }
+
+        function pindahKeEdit(id) {
+            bukaTab('tab-inventaris', document.getElementById('link-inventaris'));
+            siapkanEdit(id);
+        }
+
+        // --- PDF GENERATOR ---
+        function downloadPDF(elId, title) {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            doc.setFontSize(16);
+            doc.text(title, 14, 20);
+            doc.setFontSize(10);
+            doc.text("Dicetak pada: " + new Date().toLocaleString(), 14, 28);
+            doc.autoTable({ html: '#' + elId, startY: 35, theme: 'grid', headStyles: {fillColor: [99, 102, 241]} });
+            doc.save(title.replace(/ /g,"_") + ".pdf");
+        }
+    </script>
+</body>
+</html>
